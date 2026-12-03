@@ -1,0 +1,1367 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080c16">
+
+<title>Pattern Studio — Live Demo</title>
+
+<script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
+
+<style>
+:root {
+  --bg: #080c16;
+  --surface: #101827;
+  --surface2: #151f31;
+  --border: #26354d;
+  --text: #edf2ff;
+  --muted: #8593aa;
+  --accent: #8ba8ff;
+  --accent2: #6488f5;
+  --success: #40dda1;
+  --danger: #ff657d;
+  --radius: 18px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background:
+    radial-gradient(ellipse at 50% -20%, #263e70 0%, transparent 50%),
+    var(--bg);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont,
+    "Segoe UI", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+button, input {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+.app {
+  width: min(100% - 32px, 1000px);
+  margin: auto;
+  padding: 35px 0 55px;
+}
+
+/* HEADER */
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 32px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.logo {
+  width: 43px;
+  height: 43px;
+  display: grid;
+  place-items: center;
+  border-radius: 13px;
+  background: linear-gradient(135deg, #8ba8ff, #526ee5);
+  color: #081020;
+  font-size: 23px;
+  font-weight: 900;
+}
+
+.brand h1 {
+  font-size: 21px;
+  letter-spacing: -.7px;
+  margin: 0;
+}
+
+.brand p {
+  margin: 4px 0 0;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+/* STATUS */
+
+.status {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 10px 14px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 30px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.status-dot {
+  height: 8px;
+  width: 8px;
+  background: #8995aa;
+  border-radius: 50%;
+}
+
+.status-dot.online {
+  background: var(--success);
+  box-shadow: 0 0 12px #40dda177;
+}
+
+.status-dot.error {
+  background: var(--danger);
+}
+
+/* LAYOUT */
+
+.layout {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+
+.panel {
+  background: rgba(16, 24, 39, .94);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 25px;
+  min-width: 0;
+  box-shadow: 0 15px 50px #0003;
+}
+
+.panel h2 {
+  font-size: 20px;
+  letter-spacing: -.5px;
+  margin: 0 0 8px;
+}
+
+.description {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.7;
+  margin: 0 0 22px;
+}
+
+/* BUTTONS */
+
+.button {
+  border: none;
+  padding: 13px 17px;
+  border-radius: 11px;
+  font-weight: 700;
+  font-size: 13px;
+  transition: .2s;
+}
+
+.button:active {
+  transform: scale(.97);
+}
+
+.primary {
+  background: linear-gradient(135deg, #9ab4ff, #7191ff);
+  color: #091326;
+}
+
+.secondary {
+  background: #263650;
+  color: white;
+  border: 1px solid #354965;
+}
+
+.button:disabled {
+  opacity: .4;
+  cursor: not-allowed;
+}
+
+.button-row {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+/* INPUT */
+
+.field-label {
+  font-size: 12px;
+  color: var(--muted);
+  display: block;
+  margin-bottom: 8px;
+}
+
+.input {
+  width: 100%;
+  padding: 14px;
+  border: 1px solid var(--border);
+  background: #090f1c;
+  border-radius: 10px;
+  color: white;
+  outline: none;
+  font-size: 13px;
+  margin-bottom: 13px;
+}
+
+.input:focus {
+  border-color: var(--accent);
+}
+
+/* STATS */
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.stat {
+  background: var(--surface2);
+  padding: 17px;
+  border: 1px solid var(--border);
+  border-radius: 13px;
+}
+
+.stat strong {
+  display: block;
+  font-size: 26px;
+  margin-bottom: 5px;
+}
+
+.stat span {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+/* PATTERN CANVAS */
+
+.pattern-area {
+  width: min(100%, 350px);
+  margin: 10px auto 22px;
+}
+
+.pattern-grid {
+  width: 100%;
+  aspect-ratio: 1;
+  position: relative;
+  background:
+    radial-gradient(circle, #17243a 0%, #0b1220 75%);
+  border: 1px solid #263b5a;
+  border-radius: 22px;
+  overflow: hidden;
+  touch-action: none;
+  user-select: none;
+}
+
+.pattern-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.pattern-line {
+  stroke: var(--accent);
+  stroke-width: 5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 0 5px #8ba8ff77);
+}
+
+.pattern-preview {
+  stroke: #8ba8ff;
+  stroke-width: 4;
+  stroke-linecap: round;
+  opacity: .55;
+  stroke-dasharray: 5 5;
+}
+
+.pattern-dot {
+  position: absolute;
+  width: 19px;
+  height: 19px;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  background: #405574;
+  border: 3px solid #7690b9;
+  z-index: 3;
+  transition: background .15s, box-shadow .15s, transform .15s;
+  pointer-events: none;
+}
+
+.pattern-dot.active {
+  background: #a5bbff;
+  border-color: white;
+  box-shadow: 0 0 18px #8ba8ffbb;
+  transform: translate(-50%, -50%) scale(1.25);
+}
+
+/* DRAW STATUS */
+
+.draw-status {
+  text-align: center;
+  color: var(--muted);
+  font-size: 12px;
+  min-height: 20px;
+  margin: 10px 0 17px;
+}
+
+/* FEED */
+
+.feed {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-height: 330px;
+  overflow-y: auto;
+}
+
+.feed-item {
+  padding: 14px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  animation: appear .25s ease;
+}
+
+.feed-item strong {
+  font-size: 12px;
+}
+
+.feed-item p {
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.6;
+  margin: 8px 0 0;
+  overflow-wrap: anywhere;
+}
+
+.feed-item time {
+  float: right;
+  font-size: 10px;
+  color: var(--muted);
+}
+
+.empty {
+  padding: 35px 15px;
+  text-align: center;
+  color: var(--muted);
+  font-size: 13px;
+  border: 1px dashed var(--border);
+  border-radius: 13px;
+}
+
+/* UTILS */
+
+.hidden {
+  display: none !important;
+}
+
+.full {
+  width: 100%;
+}
+
+.footer {
+  text-align: center;
+  color: #65738c;
+  font-size: 11px;
+  margin-top: 30px;
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media(max-width:700px) {
+  .layout {
+    grid-template-columns: 1fr;
+  }
+
+  .app {
+    padding-top: 22px;
+  }
+
+  .header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .panel {
+    padding: 20px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+  <header class="header">
+    <div class="brand">
+      <div class="logo">P</div>
+      <div>
+        <h1>Pattern Studio</h1>
+        <p>Real-time interactive drawing demo</p>
+      </div>
+    </div>
+
+    <div class="status">
+      <span class="status-dot" id="statusDot"></span>
+      <span id="statusText">Initializing...</span>
+    </div>
+  </header>
+
+  <!-- HOST VIEW -->
+
+  <main id="hostView" class="hidden">
+
+    <div class="layout">
+
+      <section class="panel">
+
+        <h2>Host Dashboard</h2>
+
+        <p class="description">
+          Create a session and invite a participant to
+          draw a sample pattern with your permission.
+        </p>
+
+        <div class="stats">
+
+          <div class="stat">
+            <strong id="deviceCount">0</strong>
+            <span>Connected participants</span>
+          </div>
+
+          <div class="stat">
+            <strong id="eventCount">0</strong>
+            <span>Samples received</span>
+          </div>
+
+        </div>
+
+        <label class="field-label">Session invitation link</label>
+
+        <input class="input" id="shareLink" readonly>
+
+        <div class="button-row">
+          <button class="button primary" id="copyButton">
+            Copy invitation
+          </button>
+
+          <button class="button secondary" id="shareButton">
+            Share
+          </button>
+        </div>
+
+        <div style="height:22px"></div>
+
+        <div class="field-label">Connection information</div>
+
+        <div class="feed-item">
+          <strong id="connectionTitle">Starting session...</strong>
+          <p id="connectionDescription">
+            Connecting to signaling server.
+          </p>
+        </div>
+
+      </section>
+
+      <section class="panel">
+
+        <h2>Activity Feed</h2>
+
+        <p class="description">
+          Sample patterns explicitly submitted by participants.
+        </p>
+
+        <div class="feed" id="activityFeed">
+          <div class="empty" id="emptyFeed">
+            No activity yet.
+            <br><br>
+            Waiting for a participant.
+          </div>
+        </div>
+
+      </section>
+
+    </div>
+
+  </main>
+
+  <!-- PARTICIPANT VIEW -->
+
+  <main id="participantView" class="hidden">
+
+    <div class="layout">
+
+      <section class="panel">
+
+        <h2>Draw a pattern</h2>
+
+        <p class="description">
+          This is a demonstration drawing surface.
+          Drag across the dots to create a sample pattern.
+          Nothing is transmitted until you explicitly press Send.
+        </p>
+
+        <div class="pattern-area">
+
+          <div class="pattern-grid" id="patternGrid">
+
+            <svg class="pattern-svg"
+                 id="patternSvg"
+                 viewBox="0 0 300 300"
+                 preserveAspectRatio="none">
+
+              <g id="patternLines"></g>
+              <line id="previewLine"
+                    class="pattern-preview"
+                    x1="0" y1="0" x2="0" y2="0"
+                    visibility="hidden"/>
+
+            </svg>
+
+          </div>
+
+        </div>
+
+        <div class="draw-status" id="drawStatus">
+          Drag across at least four dots.
+        </div>
+
+        <div class="button-row">
+
+          <button class="button primary full"
+                  id="sendButton" disabled>
+            Send sample
+          </button>
+
+          <button class="button secondary"
+                  id="clearButton">
+            Clear
+          </button>
+
+        </div>
+
+      </section>
+
+      <section class="panel">
+
+        <h2>Session details</h2>
+
+        <p class="description">
+          Your drawing is only shared after you choose
+          to submit it.
+        </p>
+
+        <div class="stat">
+          <strong id="selectedCount">0 / 9</strong>
+          <span>Selected dots</span>
+        </div>
+
+        <div style="height:14px"></div>
+
+        <div class="feed-item">
+          <strong>Connection</strong>
+          <p id="participantConnection">
+            Connecting to host...
+          </p>
+        </div>
+
+        <div style="height:12px"></div>
+
+        <button class="button secondary full"
+                id="resetButton">
+          Reset drawing
+        </button>
+
+      </section>
+
+    </div>
+
+  </main>
+
+  <footer class="footer">
+    PATTERN STUDIO · LIVE DEMO · NO PATTERN STORAGE
+  </footer>
+
+</div>
+
+<script>
+"use strict";
+
+/* =========================================
+   CONFIGURATION
+========================================= */
+
+const CONFIG = {
+  peerPrefix: "pattern-studio-",
+  minimumDots: 4,
+  maximumFeedItems: 30,
+  connectionTimeout: 15000
+};
+
+const $ = id => document.getElementById(id);
+
+const params = new URLSearchParams(location.search);
+const room = params.get("room");
+
+let peer = null;
+let connection = null;
+
+let selected = [];
+let drawing = false;
+let currentPoint = null;
+let events = 0;
+
+const positions = [
+  [50, 50], [150, 50], [250, 50],
+  [50, 150], [150, 150], [250, 150],
+  [50, 250], [150, 250], [250, 250]
+];
+
+/* =========================================
+   SHARED UI FUNCTIONS
+========================================= */
+
+function setStatus(type, message) {
+
+  const dot = $("statusDot");
+
+  dot.className = "status-dot";
+
+  if (type === "online") {
+    dot.classList.add("online");
+  }
+
+  if (type === "error") {
+    dot.classList.add("error");
+  }
+
+  $("statusText").textContent = message;
+}
+
+function logEvent(title, description) {
+
+  const feed = $("activityFeed");
+
+  $("emptyFeed")?.remove();
+
+  const item = document.createElement("div");
+  item.className = "feed-item";
+
+  const heading = document.createElement("strong");
+  heading.textContent = title;
+
+  const time = document.createElement("time");
+  time.textContent = new Date().toLocaleTimeString();
+
+  const paragraph = document.createElement("p");
+  paragraph.textContent = description;
+
+  item.append(heading, time, paragraph);
+
+  feed.prepend(item);
+
+  while (feed.children.length > CONFIG.maximumFeedItems) {
+    feed.lastElementChild.remove();
+  }
+}
+
+function generateRoom() {
+
+  const bytes = crypto.getRandomValues(
+    new Uint8Array(16)
+  );
+
+  return Array.from(bytes, b =>
+    b.toString(16).padStart(2, "0")
+  ).join("");
+}
+
+function setConnectionDescription(title, description) {
+
+  $("connectionTitle").textContent = title;
+  $("connectionDescription").textContent = description;
+
+}
+
+/* =========================================
+   HOST INITIALIZATION
+========================================= */
+
+function initializeHost() {
+
+  $("hostView").classList.remove("hidden");
+
+  const session = generateRoom();
+  const peerId = CONFIG.peerPrefix + session;
+
+  const invitation = new URL(location.href);
+  invitation.searchParams.set("room", session);
+
+  $("shareLink").value = invitation.toString();
+
+  setStatus("", "Starting session");
+
+  peer = new Peer(peerId);
+
+  peer.on("open", () => {
+
+    setStatus("online", "Session ready");
+
+    setConnectionDescription(
+      "Waiting for participant",
+      "Share the invitation link to begin."
+    );
+
+  });
+
+  peer.on("connection", conn => {
+
+    if (connection) {
+      conn.close();
+    }
+
+    connection = conn;
+
+    conn.on("open", () => {
+
+      $("deviceCount").textContent = "1";
+
+      setStatus("online", "Participant connected");
+
+      setConnectionDescription(
+        "Participant connected",
+        "The participant can now submit sample drawings."
+      );
+
+      logEvent(
+        "Participant joined",
+        "A new participant connected to this session."
+      );
+
+    });
+
+    conn.on("data", data => {
+
+      if (!validateSample(data)) return;
+
+      events++;
+
+      $("eventCount").textContent = events;
+
+      const coordinates = data.cells.map(index => {
+
+        const row = Math.floor(index / 3) + 1;
+        const column = index % 3 + 1;
+
+        return `R${row} C${column}`;
+
+      });
+
+      logEvent(
+        `Sample #${events}`,
+        coordinates.join(" → ")
+      );
+
+    });
+
+    conn.on("close", () => {
+
+      connection = null;
+
+      $("deviceCount").textContent = "0";
+
+      setStatus("", "Participant disconnected");
+
+      setConnectionDescription(
+        "Disconnected",
+        "Waiting for another connection."
+      );
+
+    });
+
+    conn.on("error", error => {
+
+      setStatus("error", "Connection error");
+
+      console.error(error);
+
+    });
+
+  });
+
+  peer.on("disconnected", () => {
+
+    setStatus("", "Signaling disconnected");
+
+    setConnectionDescription(
+      "Connection interrupted",
+      "Attempting to reconnect."
+    );
+
+    peer.reconnect();
+
+  });
+
+  peer.on("error", error => {
+
+    setStatus("error", "Error: " + error.type);
+
+    setConnectionDescription(
+      "Session error",
+      error.message || error.type
+    );
+
+    console.error(error);
+
+  });
+
+  $("copyButton").onclick = async () => {
+
+    try {
+
+      await navigator.clipboard.writeText(
+        $("shareLink").value
+      );
+
+      $("copyButton").textContent = "Copied!";
+
+      setTimeout(() => {
+        $("copyButton").textContent = "Copy invitation";
+      }, 1800);
+
+    } catch {
+
+      $("shareLink").select();
+
+    }
+
+  };
+
+  $("shareButton").onclick = async () => {
+
+    const url = $("shareLink").value;
+
+    if (navigator.share) {
+
+      try {
+        await navigator.share({
+          title: "Pattern Studio",
+          text: "Join my drawing demonstration.",
+          url
+        });
+      } catch (error) {
+        if (error.name !== "AbortError") console.error(error);
+      }
+
+    } else {
+
+      $("copyButton").click();
+
+    }
+
+  };
+
+}
+
+/* =========================================
+   SAMPLE VALIDATION
+========================================= */
+
+function validateSample(data) {
+
+  if (!data || data.type !== "sample-pattern") {
+    return false;
+  }
+
+  if (!Array.isArray(data.cells)) return false;
+
+  if (
+    data.cells.length < CONFIG.minimumDots ||
+    data.cells.length > 9
+  ) {
+    return false;
+  }
+
+  return data.cells.every(n =>
+    Number.isInteger(n) && n >= 0 && n <= 8
+  ) && new Set(data.cells).size === data.cells.length;
+
+}
+
+/* =========================================
+   PARTICIPANT INITIALIZATION
+========================================= */
+
+function initializeParticipant() {
+
+  $("participantView").classList.remove("hidden");
+
+  if (!/^[a-f0-9]{32}$/.test(room)) {
+
+    setStatus("error", "Invalid invitation");
+
+    $("participantConnection").textContent =
+      "This session invitation is invalid.";
+
+    return;
+
+  }
+
+  if (typeof Peer === "undefined") {
+
+    setStatus("error", "PeerJS unavailable");
+
+    $("participantConnection").textContent =
+      "Please check your internet connection.";
+
+    return;
+
+  }
+
+  createGrid();
+
+  peer = new Peer();
+
+  peer.on("open", () => {
+
+    setStatus("", "Connecting to host");
+
+    $("participantConnection").textContent =
+      "Connecting to the session host...";
+
+    connection = peer.connect(
+      CONFIG.peerPrefix + room,
+      { reliable: true }
+    );
+
+    const timeout = setTimeout(() => {
+
+      if (!connection.open) {
+
+        setStatus("error", "Connection timeout");
+
+        $("participantConnection").textContent =
+          "Could not connect. Check the invitation and host.";
+
+      }
+
+    }, CONFIG.connectionTimeout);
+
+    connection.on("open", () => {
+
+      clearTimeout(timeout);
+
+      setStatus("online", "Connected to host");
+
+      $("participantConnection").textContent =
+        "Connected. You can draw and submit a sample.";
+
+    });
+
+    connection.on("close", () => {
+
+      setStatus("", "Disconnected");
+
+      $("participantConnection").textContent =
+        "Connection closed. Reload the invitation to retry.";
+
+    });
+
+    connection.on("error", error => {
+
+      setStatus("error", "Connection error");
+
+      $("participantConnection").textContent =
+        error.message || error.type;
+
+    });
+
+  });
+
+  peer.on("error", error => {
+
+    setStatus("error", "Error: " + error.type);
+
+    $("participantConnection").textContent =
+      error.message || error.type;
+
+    console.error(error);
+
+  });
+
+}
+
+/* =========================================
+   DRAWING GRID
+========================================= */
+
+function createGrid() {
+
+  const grid = $("patternGrid");
+
+  positions.forEach(([x, y], index) => {
+
+    const dot = document.createElement("div");
+
+    dot.className = "pattern-dot";
+
+    dot.style.left = (x / 3) + "%";
+    dot.style.top = (y / 3) + "%";
+
+    dot.dataset.index = index;
+
+    grid.appendChild(dot);
+
+  });
+
+}
+
+/* =========================================
+   POINTER TRACKING
+========================================= */
+
+function getPoint(event) {
+
+  const rect = $("patternGrid").getBoundingClientRect();
+
+  return {
+    x: (event.clientX - rect.left) * 300 / rect.width,
+    y: (event.clientY - rect.top) * 300 / rect.height
+  };
+
+}
+
+function findNearestDot(point) {
+
+  let nearest = -1;
+  let minDistance = 27;
+
+  positions.forEach(([x, y], index) => {
+
+    const distance = Math.hypot(
+      point.x - x,
+      point.y - y
+    );
+
+    if (distance < minDistance) {
+
+      nearest = index;
+      minDistance = distance;
+
+    }
+
+  });
+
+  return nearest;
+
+}
+
+/* =========================================
+   AUTOMATIC INTERMEDIATE DOTS
+========================================= */
+
+function addDot(index) {
+
+  if (selected.includes(index)) return;
+
+  if (selected.length) {
+
+    const previous = selected[selected.length - 1];
+
+    const row1 = Math.floor(previous / 3);
+    const col1 = previous % 3;
+
+    const row2 = Math.floor(index / 3);
+    const col2 = index % 3;
+
+    const dr = row2 - row1;
+    const dc = col2 - col1;
+
+    if (
+      Math.abs(dr) === 2 &&
+      Math.abs(dc) === 2
+    ) {
+
+      const middle =
+        ((row1 + row2) / 2) * 3 +
+        ((col1 + col2) / 2);
+
+      if (!selected.includes(middle)) {
+        selected.push(middle);
+      }
+
+    } else if (
+      Math.abs(dr) === 2 && dc === 0
+    ) {
+
+      const middle = ((row1 + row2) / 2) * 3 + col1;
+
+      if (!selected.includes(middle)) {
+        selected.push(middle);
+      }
+
+    } else if (
+      Math.abs(dc) === 2 && dr === 0
+    ) {
+
+      const middle = row1 * 3 + ((col1 + col2) / 2);
+
+      if (!selected.includes(middle)) {
+        selected.push(middle);
+      }
+
+    }
+
+  }
+
+  selected.push(index);
+
+  renderDrawing();
+
+}
+
+/* =========================================
+   SVG RENDERING
+========================================= */
+
+function renderDrawing() {
+
+  const group = $("patternLines");
+
+  group.replaceChildren();
+
+  selected.forEach((index, i) => {
+
+    if (i === 0) return;
+
+    const previous = positions[selected[i - 1]];
+    const current = positions[index];
+
+    const line = document.createElementNS(
+      "http://www.w3.org/2000/svg",
+      "line"
+    );
+
+    line.setAttribute("x1", previous[0]);
+    line.setAttribute("y1", previous[1]);
+
+    line.setAttribute("x2", current[0]);
+    line.setAttribute("y2", current[1]);
+
+    line.setAttribute("class", "pattern-line");
+
+    group.appendChild(line);
+
+  });
+
+  document.querySelectorAll(".pattern-dot").forEach((dot, i) => {
+
+    dot.classList.toggle(
+      "active",
+      selected.includes(i)
+    );
+
+  });
+
+  $("selectedCount").textContent =
+    `${selected.length} / 9`;
+
+  $("sendButton").disabled =
+    selected.length < CONFIG.minimumDots ||
+    !connection ||
+    !connection.open;
+
+  $("drawStatus").textContent =
+    selected.length
+      ? `${selected.length} dots connected`
+      : "Drag across at least four dots";
+
+}
+
+function renderPreview(point) {
+
+  const preview = $("previewLine");
+
+  if (!drawing || !selected.length || !point) {
+
+    preview.setAttribute("visibility", "hidden");
+    return;
+
+  }
+
+  const last = positions[selected[selected.length - 1]];
+
+  preview.setAttribute("x1", last[0]);
+  preview.setAttribute("y1", last[1]);
+
+  preview.setAttribute("x2", point.x);
+  preview.setAttribute("y2", point.y);
+
+  preview.setAttribute("visibility", "visible");
+
+}
+
+/* =========================================
+   POINTER EVENTS
+========================================= */
+
+const grid = $("patternGrid");
+
+grid.addEventListener("pointerdown", event => {
+
+  if (drawing) return;
+
+  event.preventDefault();
+
+  const point = getPoint(event);
+  const index = findNearestDot(point);
+
+  if (index === -1) return;
+
+  drawing = true;
+
+  selected = [];
+
+  currentPoint = point;
+
+  grid.setPointerCapture(event.pointerId);
+
+  addDot(index);
+
+});
+
+grid.addEventListener("pointermove", event => {
+
+  if (!drawing) return;
+
+  event.preventDefault();
+
+  currentPoint = getPoint(event);
+
+  const index = findNearestDot(currentPoint);
+
+  if (index !== -1) {
+    addDot(index);
+  }
+
+  renderPreview(currentPoint);
+
+});
+
+function finishDrawing() {
+
+  if (!drawing) return;
+
+  drawing = false;
+  currentPoint = null;
+
+  renderPreview(null);
+  renderDrawing();
+
+  $("drawStatus").textContent =
+    selected.length >= CONFIG.minimumDots
+      ? "Sample ready. Press Send to submit."
+      : "Draw at least four dots.";
+
+}
+
+grid.addEventListener("pointerup", finishDrawing);
+grid.addEventListener("pointercancel", finishDrawing);
+
+/* =========================================
+   RESET / SEND
+========================================= */
+
+function clearDrawing() {
+
+  drawing = false;
+  selected = [];
+  currentPoint = null;
+
+  renderPreview(null);
+  renderDrawing();
+
+}
+
+$("clearButton").onclick = clearDrawing;
+$("resetButton").onclick = clearDrawing;
+
+$("sendButton").onclick = () => {
+
+  if (
+    !connection ||
+    !connection.open ||
+    selected.length < CONFIG.minimumDots
+  ) {
+    return;
+  }
+
+  const sample = {
+    type: "sample-pattern",
+    cells: [...selected]
+  };
+
+  connection.send(sample);
+
+  $("drawStatus").textContent =
+    "Sample submitted successfully.";
+
+  clearDrawing();
+
+};
+
+/* =========================================
+   START APPLICATION
+========================================= */
+
+if (room) {
+
+  initializeParticipant();
+
+} else {
+
+  initializeHost();
+
+}
+
+/* =========================================
+   CLEANUP
+========================================= */
+
+window.addEventListener("beforeunload", () => {
+
+  if (connection) connection.close();
+
+  if (peer) peer.destroy();
+
+});
+
+</script>
+
+</body>
+</html>
